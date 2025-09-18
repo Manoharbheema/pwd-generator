@@ -22,7 +22,7 @@ def generate_password(length, use_letters=True, use_digits=True, use_symbols=Tru
 @app.route('/api', methods=['GET', 'POST'])
 def generate():
     if request.method == 'GET':
-        # ✅ return a helpful message if you test in browser
+        # return a helpful message if you test in browser
         return jsonify({"message": "Use POST to generate a password"})
 
     # POST request
@@ -46,4 +46,5 @@ def generate():
     return jsonify({'password': password, 'error': error})
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    from waitress import serve
+    serve(app, host='127.0.0.1', port=5000)

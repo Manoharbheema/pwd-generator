@@ -3,21 +3,32 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 const path = require('path');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 5000;
 
-// ✅ Serve static files from React build
-app.use(express.static(path.join(__dirname, 'build')));
+// Middleware to parse JSON request bodinpm startes
+app.use(express.json());
 
-// ✅ Proxy API requests to Flask backend
+// Serve static files from the React app build directory only in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, 'password', 'build')));
+}
+
+// Proxy API requests to the backend server
 app.use('/api', createProxyMiddleware({
-  target: 'http://localhost:3000',
+  target: 'http://localhost:5000', // Assuming backend API is on port 5000
   changeOrigin: true,
+  onError: (err, req, res) => {
+    console.error('Proxy error:', err);
+    res.status(500).send('Proxy error');
+  },
 }));
 
-// ✅ Catch-all handler for React routes
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'build', 'src\App.js'));
-});
+// Catch all handler: send back React's index.html file for client-side routing (only in production)
+if (process.env.NODE_ENV === 'production') {
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'password', 'build', 'index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
